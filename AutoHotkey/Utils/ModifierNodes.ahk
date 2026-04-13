@@ -32,42 +32,40 @@ class ModifierNodes {
             winNode   - INode tracking the physical Win key state.
     */
     __New(ctrlNode, altNode, shiftNode, winNode) {
-        this.keyNodes := Map()
-        this.keyNodes[ModifierNodes.KeyNames.CTRL] := ctrlNode
-        this.keyNodes[ModifierNodes.KeyNames.ALT] := altNode
-        this.keyNodes[ModifierNodes.KeyNames.SHIFT] := shiftNode
-        this.keyNodes[ModifierNodes.KeyNames.WIN] := winNode
+        this.inputNodes := Map()
+        this.inputNodes[ModifierNodes.KeyNames.CTRL] := ctrlNode
+        this.inputNodes[ModifierNodes.KeyNames.ALT] := altNode
+        this.inputNodes[ModifierNodes.KeyNames.SHIFT] := shiftNode
+        this.inputNodes[ModifierNodes.KeyNames.WIN] := winNode
+
+        ctrlNode.Subscribe((s) => this.UpdateIndex())
+        altNode.Subscribe((s) => this.UpdateIndex())
+        shiftNode.Subscribe((s) => this.UpdateIndex())
+        winNode.Subscribe((s) => this.UpdateIndex())
+
+        this.currentIndex := 1 ; Start with "no modifiers" active
 
         this.stateNodes := []
         for index in Range(1, 17) {
-            boolModifiers := this.CreateBoolModifiers(index)
-            modNode := this._CreateModNode(boolModifiers)
-            this.stateNodes.Push(modNode)
+            this.stateNodes.Push(PassNode(,, false))
         }
     }
 
-    /*
-        Builds an AndNode that is true only when exactly the modifiers described
-        by boolModifiers are active. Required modifiers feed into the And directly;
-        forbidden modifiers are collected into an OrNode which is then negated,
-        ensuring no unwanted modifier is held.
+    UpdateIndex() {
+        oldIndex := this.currentIndex
+        newIndex := this.ComputeIndex({
+            ctrl: this.inputNodes[ModifierNodes.KeyNames.CTRL].GetState(),
+            alt: this.inputNodes[ModifierNodes.KeyNames.ALT].GetState(),
+            shift: this.inputNodes[ModifierNodes.KeyNames.SHIFT].GetState(),
+            win: this.inputNodes[ModifierNodes.KeyNames.WIN].GetState()
+        })
 
-        Parameters:
-            boolModifiers - Object with boolean fields: ctrl, alt, shift, win.
-
-        Returns: AndNode
-    */
-    _CreateModNode(boolModifiers){
-        truthies := []
-        falsies := []
-        (boolModifiers.ctrl ? truthies : falsies).Push(this.keyNodes[ModifierNodes.KeyNames.CTRL])
-        (boolModifiers.alt ? truthies : falsies).Push(this.keyNodes[ModifierNodes.KeyNames.ALT])
-        (boolModifiers.shift ? truthies : falsies).Push(this.keyNodes[ModifierNodes.KeyNames.SHIFT])
-        (boolModifiers.win ? truthies : falsies).Push(this.keyNodes[ModifierNodes.KeyNames.WIN])
-
-        truthies.Push(NotNode(OrNode(falsies)))
-        modNode := AndNode(truthies)
-        return modNode
+        isChanging := newIndex != oldIndex
+        if (isChanging) {
+            this.stateNodes[oldIndex].Update(false)
+            this.stateNodes[newIndex].Update(true)
+            this.currentIndex := newIndex
+        }
     }
 
     /*
