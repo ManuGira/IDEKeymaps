@@ -115,9 +115,9 @@ FXX.Init(ffxCondition)
 
 ; ---------------- DEACTIVATE ORIGINAL KEYS (force learning) ----------------
 ; Must not be observed by FullKeyboardObserver, otherwise they won't be deactivated
-*Left::return
-*Up::return
-*Right::return
-*Down::return
-*Home::return
-*End::return
+;Hotkey("*Left", (*) => "")
+;Hotkey("*Up", (*) => "")
+;Hotkey("*Right", (*) => "")
+;Hotkey("*Down", (*) => "")
+;Hotkey("*Home", (*) => "")
+;Hotkey("*End", (*) => "")
