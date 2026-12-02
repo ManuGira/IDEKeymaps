@@ -7,7 +7,7 @@
         "templateSnippetName": "AhkTemplateV2"
     },
     "workbench.tree.indent": 25,
-    "workbench.colorTheme": "Default Light Modern",
+    "workbench.colorTheme": "Light Modern",
     "workbench.colorCustomizations": {
         // "#8cf287", // pop
         // "#56a74d", // normal
