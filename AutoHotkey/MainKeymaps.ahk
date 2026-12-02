@@ -121,3 +121,7 @@ FXX.Init(ffxCondition)
 ;Hotkey("*Down", (*) => "")
 ;Hotkey("*Home", (*) => "")
 ;Hotkey("*End", (*) => "")
+
+; ---------------- REMAP COPILOT KEY ----------------
+; remaps copilot key (seen as F23) to open Windows Terminal with Python profile
+Hotkey("*F23", (k) => Run("wt.exe -p Python"))
